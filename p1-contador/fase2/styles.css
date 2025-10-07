@@ -71,3 +71,12 @@ main{ padding:1rem; max-width:1100px; margin:0 auto; }
   background-color: #a0d9ff; /* Un color azul claro */
   border-color: #007bff;
 }
+
+.persona.selected {
+  background-color: #9289f4; 
+  border: 2px solid #3107bb;
+}
+
+.check-seleccion {
+  display: none; /* oculta el cuadradito */
+u

@@ -2,10 +2,10 @@
 const estado = new Map();
 const lista = document.getElementById("lista");
 const estadoUI = document.getElementById("estado");
+const tpl = document.getElementById("tpl-persona");
+const inputArchivo = document.getElementById("input-archivo");
 const btnCargar = document.getElementById("btn-cargar-nombres");
 const btnReset = document.getElementById("btn-reset");
-const inputArchivo = document.getElementById("input-archivo");
-const tpl = document.getElementById("tpl-persona");
 const btnSeleccionarTodos = document.getElementById("btn-seleccionar-todos");
 const btnDeseleccionarTodos = document.getElementById("btn-deseleccionar-todos");
 
@@ -96,7 +96,34 @@ async function cargarDesdeArchivoLocal(file) {
 // Delegación: un solo listener para todos los botones
 lista.addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
+  // busca si el click fue en un botón.
   if (!btn) return;
+
+  //busca todas las tarjetas seleccionadas
+  // --- lógica múltiple (si hay seleccionadas) ---
+  const seleccionadas = lista.querySelectorAll(".persona.selected");
+  if (seleccionadas.length > 0) {
+    // si hay seleccionadas, aplicamos la acción a todas
+    //recorremos las seleccionadas y obtenemos su nombre y su valor actual del estado
+    seleccionadas.forEach(card => {
+      const nombre = card.dataset.nombre;
+      if (!estado.has(nombre)) return;
+      let valor = estado.get(nombre) ?? 10;
+      //incrementamos o decrementamos según el botón
+      if (btn.classList.contains("btn-mas")) valor += 1;
+      if (btn.classList.contains("btn-menos")) valor -= 1;
+
+      estado.set(nombre, valor);
+      const span = card.querySelector(".contador");
+      //actualizamos el estado y el DOM
+      span.dataset.valor = String(valor);
+      span.textContent = valor;
+      bump(span);
+    });
+    return; // salimos, ya no seguimos con la lógica individual
+  }
+
+  // --- lógica individual (si no hay seleccionadas) ---
   const card = btn.closest(".persona");
   if (!card) return;
 
@@ -114,6 +141,7 @@ lista.addEventListener("click", (ev) => {
   span.textContent = valor;
   bump(span);
 });
+
 
 btnReset.addEventListener("click", () => {
   for (const n of estado.keys()) estado.set(n, 10);
@@ -143,19 +171,39 @@ inputArchivo.addEventListener("change", async (e) => {
   }
 });
 
+
+// Seleccionar/deseleccionar una tarjeta con click en su checkbox
+lista.addEventListener("click", function(event) {
+  if (event.target.classList.contains("check-seleccion")) {
+    const card = event.target.closest(".persona");
+    if (card) {
+      card.classList.toggle("selected", event.target.checked);
+    }
+  }
+});
+
+
 // Seleccionar todos
 document.getElementById("btn-seleccionar-todos").addEventListener("click", () => {
   const checkboxes = lista.querySelectorAll(".check-seleccion");
-  checkboxes.forEach(chk => chk.checked = true);
+  checkboxes.forEach(chk => {
+    chk.checked = true;
+    chk.closest(".persona").classList.add("selected");
+  });
   setEstado(`Se han seleccionado ${checkboxes.length} personas`);
 });
 
 // Deseleccionar todos
 document.getElementById("btn-deseleccionar-todos").addEventListener("click", () => {
   const checkboxes = lista.querySelectorAll(".check-seleccion");
-  checkboxes.forEach(chk => chk.checked = false);
+  checkboxes.forEach(chk => {
+    chk.checked = false;
+    chk.closest(".persona").classList.remove("selected");
+  });
   setEstado("Se han deseleccionado todas las personas");
-});
+})
+
+
 
 // --------- Bootstrap ---------
 // Opción A (recomendada en local con live server): intenta cargar nombres.txt

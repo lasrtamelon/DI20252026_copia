@@ -23,7 +23,7 @@ Cuando haces un fork en GitHub, tu repo ya no se actualiza solo. Para sincroniza
    Si **no tienes `upstream`**, añádelo:
 
    ```bash
-   git remote add upstream https://github.com/Amagozz/DI20252026.git
+   git remote add upstream https://github.com/Amagozz/DI20252026_copia.git
    ```
 
 2. Trae los cambios del original:
